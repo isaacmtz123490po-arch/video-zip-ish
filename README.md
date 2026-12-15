@@ -1,25 +1,27 @@
-# Bot de descarga de video a ZIP para iSH
+# Bot de descarga de video a ZIP para Termux
 
-Instalación de una sola pegada (en iSH). Descarga el repositorio público, instala dependencias y ejecuta el bot:
+## Instalación de una sola pegada
+
+Abre Termux en Android y pega el bloque completo:
 
 ```sh
 set -e
-apk update
-apk add --no-cache curl tar
+pkg update -y
+pkg install -y curl tar
 mkdir -p bot-video
 cd bot-video
 curl -fL https://github.com/isaacmtz123490po-arch/video-zip-ish/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1
-sh instalar_ish.sh
+sh instalar_termux.sh
 ```
 
-El instalador pide el token de BotFather (no se muestra al escribir) y el ID numérico de tu cuenta. Los guarda en `.env` local, con acceso restringido, y valida el token. No compartas ni publiques ese archivo. Deja iSH abierto mientras usas el bot.
+El instalador instala Python y FFmpeg, prepara dependencias, pide el token de BotFather (no se muestra al escribir) y tu ID numérico de Telegram, valida el token y arranca el bot. Las credenciales se guardan solo en `.env` dentro del teléfono; nunca compartas ese archivo ni lo subas a GitHub.
 
-Después, envía al bot que ya tienes un enlace a un video. Puedes añadir calidad máxima, por ejemplo `720`. El bot responde con un ZIP de menos de 50 MB y solo atiende al `OWNER_ID` configurado.
+Cuando esté funcionando, envía al bot un enlace de video; puedes añadir una calidad máxima, por ejemplo `720`. El bot devuelve el video en un ZIP de hasta 50 MB. Atiende solo a `OWNER_ID`. Mantén Termux abierto mientras lo usas; puedes detenerlo con Ctrl+C.
 
-## Webhook/Vercel
+## Si el bot ya usa Vercel
 
-Telegram solo puede entregar actualizaciones a un bot mediante webhook o long polling, no ambos. El instalador comprueba si el bot ya tiene webhook; si es así, explica que Vercel dejará de recibir mensajes y solo lo desconecta si escribes exactamente `CAMBIAR`. Si no quieres cambiar tu bot de Vercel, cancela y usa otro bot para iSH.
+Telegram solo puede entregar actualizaciones mediante webhook o long polling, no los dos a la vez. El instalador detecta un webhook y no lo desconecta a menos que escribas exactamente `CAMBIAR`. Si quieres conservar Vercel, cancela y usa otro bot para Termux.
 
-## Seguridad y límites
+## Uso en computadora sin Telegram
 
-No admite DRM; descarga únicamente videos propios o que tengas permiso de guardar. Nunca subas `.env` a GitHub. La instalación deja el bot corriendo en primer plano; para pararlo usa Ctrl+C en iSH.
+`python video_zip.py` descarga y empaqueta localmente. Descarga solo contenido propio o que tengas permiso de guardar; no admite DRM.

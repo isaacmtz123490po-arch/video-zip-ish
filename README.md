@@ -1,41 +1,25 @@
-# Bot de descarga de video a ZIP (iSH)
+# Bot de descarga de video a ZIP para iSH
 
-Bot personal de Telegram que recibe un enlace y responde con el video dentro de un ZIP. Solo atiende al ID configurado en `OWNER_ID`. No admite DRM: descarga únicamente contenido propio o que tengas permiso de guardar.
+Instalación de una sola pegada (en iSH). Descarga el repositorio público, instala dependencias y ejecuta el bot:
 
-## Instalar en iSH (iPhone/iPad)
+```sh
+set -e
+apk update
+apk add --no-cache curl tar
+mkdir -p bot-video
+cd bot-video
+curl -fL https://github.com/isaacmtz123490po-arch/video-zip-ish/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1
+sh instalar_ish.sh
+```
 
-1. El repositorio actualmente es privado: asegúrate de que tu cuenta de GitHub tenga acceso. En iSH, instala Git y clona el repositorio; GitHub puede pedir usuario y un personal access token (no tu contraseña):
+El instalador pide el token de BotFather (no se muestra al escribir) y el ID numérico de tu cuenta. Los guarda en `.env` local, con acceso restringido, y valida el token. No compartas ni publiques ese archivo. Deja iSH abierto mientras usas el bot.
 
-   ```sh
-   apk add git
-   git clone https://github.com/isaacmtz123490po-arch/video-zip-ish.git bot-video
-   cd bot-video
-   sh instalar_ish.sh
-   ```
+Después, envía al bot que ya tienes un enlace a un video. Puedes añadir calidad máxima, por ejemplo `720`. El bot responde con un ZIP de menos de 50 MB y solo atiende al `OWNER_ID` configurado.
 
-2. Crea el archivo local de configuración y edítalo:
+## Webhook/Vercel
 
-   ```sh
-   cp .env.example .env
-   vi .env
-   ```
+Telegram solo puede entregar actualizaciones a un bot mediante webhook o long polling, no ambos. El instalador comprueba si el bot ya tiene webhook; si es así, explica que Vercel dejará de recibir mensajes y solo lo desconecta si escribes exactamente `CAMBIAR`. Si no quieres cambiar tu bot de Vercel, cancela y usa otro bot para iSH.
 
-   Completa `TELEGRAM_BOT_TOKEN` con el token del **bot que ya tienes** y `OWNER_ID` con tu ID numérico de Telegram. No compartas ni subas `.env`.
+## Seguridad y límites
 
-3. Inicia el bot:
-
-   ```sh
-   sh iniciar.sh
-   ```
-
-   En el chat con tu bot, envíale una URL; puedes añadir una calidad máxima, por ejemplo `720`.
-
-## Importante: bot existente y webhook
-
-Telegram no permite usar `getUpdates` (long polling en iSH) al mismo tiempo que un webhook. Al iniciar, el programa detecta si hay uno activo y se detiene sin modificarlo. Si el bot ya está conectado a Vercel mediante webhook, no lo quites si quieres que Vercel siga funcionando. Para probar en iSH sin tocar el despliegue, crea un segundo bot con BotFather; o decide cambiarlo a iSH y quitar el webhook manualmente con `python3 bot_local.py --quitar-webhook`.
-
-## Dependencias y archivos
-
-`instalar_ish.sh` instala Python, pip, FFmpeg y las dependencias Python. `video_zip.py` también se puede ejecutar directamente para descargar y empaquetar sin Telegram.
-
-El ZIP enviado por Telegram debe quedar por debajo del límite de 50 MB del Bot API; el bot prueba calidades inferiores si hace falta.
+No admite DRM; descarga únicamente videos propios o que tengas permiso de guardar. Nunca subas `.env` a GitHub. La instalación deja el bot corriendo en primer plano; para pararlo usa Ctrl+C en iSH.

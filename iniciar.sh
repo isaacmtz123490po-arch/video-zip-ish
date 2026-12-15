@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ ! -f .env ]; then
-  echo 'Falta .env. Copia .env.example a .env y configura token e ID.' >&2
+  echo 'Primero ejecuta: sh instalar_ish.sh' >&2
   exit 1
 fi
 set -a

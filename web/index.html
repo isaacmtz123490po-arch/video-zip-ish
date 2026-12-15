@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Interfaz local para descargar videos a ZIP usando Termux.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="data:,">
+<title>Video ZIP · Termux</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#29384e;--text:#eef5ff;--muted:#a8b6c9;--accent:#5de0b2;--warn:#ffd07a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#19314b 0,transparent 37%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh}.wrap{max-width:680px;margin:auto;padding:28px 18px 48px}.brand{display:flex;gap:12px;align-items:center;margin:5px 0 26px}.logo{display:grid;place-items:center;background:var(--accent);color:#092117;width:46px;height:46px;border-radius:15px;font-size:24px;font-weight:900}.kicker{font-size:13px;color:var(--accent);letter-spacing:.09em;text-transform:uppercase;font-weight:700}.brand h1{font-size:21px;margin:0}.card{border:1px solid var(--line);background:linear-gradient(150deg,#17253a,var(--panel));border-radius:22px;padding:22px;box-shadow:0 18px 50px #0004}.intro h2{font-size:clamp(25px,7vw,36px);line-height:1.1;margin:0 0 12px}.intro p,.hint{color:var(--muted)}label{display:block;font-weight:700;margin:22px 0 8px}input,select,button{font:inherit;min-height:50px;width:100%;border-radius:13px}input,select{background:#0b1422;border:1px solid #35445a;color:var(--text);padding:0 14px}input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}button{border:0;background:var(--accent);color:#061a14;font-weight:800;padding:10px 16px;margin-top:17px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.status{min-height:25px;margin-top:13px;color:var(--muted);overflow-wrap:anywhere}.status.error{color:#ff9b9b}.status.ok{color:var(--accent)}.notice{margin-top:17px;padding:13px 14px;border-radius:13px;background:#302918;color:var(--warn);font-size:14px}.tools{margin-top:14px;display:flex;gap:10px}.tools button{margin:0;background:#223249;color:var(--text)}.footer{text-align:center;color:#8291a6;font-size:13px;padding:18px 4px}.pill{display:inline-block;border:1px solid #39546a;border-radius:999px;padding:3px 9px;color:#bdcee0;font-size:12px}@media(min-width:600px){.wrap{padding-top:45px}.card{padding:30px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><div class="logo">↓</div><div><div class="kicker">Tu herramienta local</div><h1>Video ZIP <span class="pill">Termux</span></h1></div></header>
+<section class="card intro"><h2>Un enlace.<br>Un ZIP listo.</h2><p>Pega el enlace del video y descárgalo como archivo ZIP directamente en tu teléfono.</p>
+<label for="url">Enlace del video</label><input id="url" type="url" inputmode="url" placeholder="https://…" autocomplete="url">
+<label for="quality">Calidad máxima</label><select id="quality"><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option><option value="1440">1440p</option><option value="2160">2160p</option></select>
+<button id="go">Descargar ZIP</button><div class="status" id="status" aria-live="polite"></div>
+<div class="notice">La página puede guardarse para abrir su interfaz sin internet. Para descargar, necesitas conexión y que Termux esté ejecutando este servicio. Descarga solo videos que tengas permiso de guardar; no admite DRM.</div>
+<div class="tools"><button id="install" hidden>Instalar app</button><button id="copy">Copiar dirección</button></div>
+</section><div class="footer">Los enlaces y archivos se procesan en este teléfono, mediante Termux.</div></main>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let installEvent;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;document.querySelector('#install').hidden=false});
+document.querySelector('#install').addEventListener('click',async()=>{if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null});
+document.querySelector('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);msg('Dirección copiada.','ok')}catch{msg('Dirección: '+location.href,'')}});
+const status=document.querySelector('#status'),btn=document.querySelector('#go');function msg(t,c=''){status.className='status '+c;status.textContent=t}
+btn.addEventListener('click',async()=>{const url=document.querySelector('#url').value.trim(),quality=Number(document.querySelector('#quality').value);if(!/^https?:\/\//i.test(url)){msg('Pega una dirección completa que empiece con https:// o http://.','error');return}btn.disabled=true;msg('Procesando el video en Termux… puede tardar.');try{const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,quality})});if(!r.ok){let d={};try{d=await r.json()}catch{}throw Error(d.error||`Error ${r.status}`)}const blob=await r.blob(),dis=r.headers.get('Content-Disposition')||'',m=dis.match(/filename="?([^";]+)"?/i),name=m?m[1]:'video_descarga.zip',a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(obj);msg('ZIP listo: '+name,'ok')}catch(e){msg('No se pudo descargar: '+e.message,'error')}finally{btn.disabled=false}});
+</script></body></html>

@@ -2,7 +2,7 @@
 set -eu
 printf '%s\n' '== Video ZIP Web local para Termux =='
 pkg update -y
-pkg install -y python python-pip ffmpeg
+pkg install -y python ffmpeg
 python -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt

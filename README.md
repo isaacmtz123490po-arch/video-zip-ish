@@ -4,7 +4,7 @@ Bot personal de Telegram que recibe un enlace y responde con el video dentro de 
 
 ## Instalar en iSH (iPhone/iPad)
 
-1. En iSH, instala Git y clona este repositorio:
+1. El repositorio actualmente es privado: asegúrate de que tu cuenta de GitHub tenga acceso. En iSH, instala Git y clona el repositorio; GitHub puede pedir usuario y un personal access token (no tu contraseña):
 
    ```sh
    apk add git
